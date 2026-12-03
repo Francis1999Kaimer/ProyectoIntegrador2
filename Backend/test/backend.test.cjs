@@ -41,3 +41,45 @@ test('baseline guard refuses empty, incomplete and incompatible schemas', () => 
   changed.columns[0].COLUMN_TYPE = 'varchar(1)';
   assert.ok(checkSchema(changed).length);
 });
+
+// R01 del APF2: el arranque no crea cuentas con clave conocida. Solo con DEMO_ACCOUNTS=true,
+// fuera de producción y con una clave propia en DEMO_PASSWORD.
+const { CatalogBootstrapService, demoAccountsPassword } = require('../dist/bootstrap/catalog-bootstrap.service');
+function bootstrapDb() {
+  const calls = [];
+  const table = name => new Proxy({}, { get: (_, method) => async args => {
+    calls.push(name + '.' + String(method));
+    if (name === 'levels' && method === 'findMany') return [{ id: 1, slug: 'exploradores' }, { id: 2, slug: 'aventureros' }, { id: 3, slug: 'expertos' }];
+    if (name === 'courses' && method === 'upsert') return { id: 'course' };
+    if (name === 'users' && method === 'createMany') calls.users = args.data;
+    return method === 'findFirst' ? null : {};
+  } });
+  const tx = new Proxy({}, { get: (_, name) => table(String(name)) });
+  return { calls, db: { $transaction: async fn => fn(tx) } };
+}
+async function bootstrapWith(env) {
+  const saved = { ...process.env };
+  Object.assign(process.env, { DEMO_ACCOUNTS: '', DEMO_PASSWORD: '' }, env);
+  try {
+    const { calls, db } = bootstrapDb();
+    await new CatalogBootstrapService(db, { hash: async value => 'hash:' + value.length }).onApplicationBootstrap();
+    return calls;
+  } finally { process.env = saved; }
+}
+test('demo accounts need DEMO_ACCOUNTS=true, a non-production environment and their own password', () => {
+  assert.equal(demoAccountsPassword({ NODE_ENV: 'development' }), null);
+  assert.equal(demoAccountsPassword({ NODE_ENV: 'production', DEMO_ACCOUNTS: 'true', DEMO_PASSWORD: 'una-clave-larga-1' }), null);
+  assert.throws(() => demoAccountsPassword({ NODE_ENV: 'development', DEMO_ACCOUNTS: 'true', DEMO_PASSWORD: 'corta' }), /DEMO_PASSWORD/);
+  assert.throws(() => demoAccountsPassword({ NODE_ENV: 'development', DEMO_ACCOUNTS: 'true' }), /DEMO_PASSWORD/);
+  assert.equal(demoAccountsPassword({ NODE_ENV: 'development', DEMO_ACCOUNTS: 'true', DEMO_PASSWORD: 'una-clave-larga-1' }), 'una-clave-larga-1');
+});
+test('production startup creates the catalog but no demo accounts, even with DEMO_ACCOUNTS=true', async () => {
+  const calls = await bootstrapWith({ NODE_ENV: 'production', DEMO_ACCOUNTS: 'true', DEMO_PASSWORD: 'una-clave-larga-1' });
+  assert.ok(!calls.includes('users.createMany'), 'no crea usuarios demo en producción');
+  assert.ok(calls.includes('levels.createMany') && calls.includes('lessons.createMany'), 'sí crea el catálogo');
+  const plain = await bootstrapWith({ NODE_ENV: 'development' });
+  assert.ok(!plain.includes('users.createMany'), 'sin DEMO_ACCOUNTS tampoco');
+  const demo = await bootstrapWith({ NODE_ENV: 'development', DEMO_ACCOUNTS: 'true', DEMO_PASSWORD: 'una-clave-larga-1' });
+  assert.deepEqual(demo.users.map(u => u.role), ['student', 'teacher', 'admin']);
+  assert.ok(demo.users.every(u => u.password_hash === 'hash:17'), 'usa la clave de DEMO_PASSWORD, no una fija');
+});

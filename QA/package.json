@@ -1,0 +1,20 @@
+{
+  "name": "ai-studio-qa",
+  "private": true,
+  "description": "Pruebas automatizadas de AI Studio: funcionales, integración, compatibilidad y usabilidad (Playwright).",
+  "scripts": {
+    "test": "playwright test",
+    "test:funcionales": "playwright test --project=funcionales",
+    "test:integracion": "playwright test --project=integracion --project=compatibilidad-chrome --project=compatibilidad-edge --project=compatibilidad-firefox",
+    "test:usabilidad": "playwright test --project=usabilidad",
+    "reporte": "playwright show-report reportes/html"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.65.0",
+    "jszip": "^3.10.2"
+  }
+}

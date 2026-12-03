@@ -2,7 +2,6 @@
 # Este Compose NO se requiere para ejecutar el frontend actual.
 # Perfiles opcionales:
 #   docker compose --profile db-container up -d mariadb
-#   docker compose --profile extras up -d redis minio
 # Configurar contraseñas reales SOLO en .env privado antes de levantar contenedores.
 services:
   mariadb:
@@ -19,31 +18,5 @@ services:
     volumes:
       - mariadb_data:/var/lib/mysql
 
-  redis:
-    image: redis:7-alpine
-    profiles: ["extras"]
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - redis_data:/data
-
-  minio:
-    image: minio/minio:latest
-    profiles: ["extras"]
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
-    ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
-    volumes:
-      - minio_data:/data
-
 volumes:
   mariadb_data:
-  redis_data:
-  minio_data:

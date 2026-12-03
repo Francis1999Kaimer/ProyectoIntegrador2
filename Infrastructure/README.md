@@ -4,7 +4,6 @@
 
 - **MySQL** instalado en el equipo: `127.0.0.1:3306`, base `aiblockstudio`. Crear usuario específico para la aplicación cuando se implemente la BD (hito 2); la cuenta administrativa `root` no es una cuenta de aplicación recomendada.
 - **Docker Compose** no es obligatorio. El servicio opcional `mariadb` usa perfil `db-container` y puerto de host 3307 para no colisionar con MySQL.
-- **Redis/MinIO**: perfiles `extras`, fuera del alcance mínimo de APF2.
 
 ## Prueba alternativa con MariaDB en contenedor
 
