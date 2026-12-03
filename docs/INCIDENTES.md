@@ -18,7 +18,7 @@ C="docker compose -f docker-compose.prod.yml"   # abreviatura usada abajo
 | Datos que se pueden perder (RPO) si falla la app o se dañan datos | Hasta 24 h. Si el daño lo causó un despliegue, nada: hay respaldo justo antes. | Respaldo diario a las 3:30 y respaldo previo a cada despliegue. |
 | Datos que se pueden perder (RPO) si se pierde el VPS | Lo ocurrido desde la última copia en la PC. | `descargar-respaldos.ps1`: conviene ejecutarlo a diario y siempre antes de una fecha importante. |
 | Tiempo para restaurar la base (RTO) | 1 s con la base actual de 1 MB (simulacro del 3 dic 2026). Crece con los datos. | `simulacro.sh` |
-| Tiempo para volver a la versión anterior | Automático: segundos si no hay que compilar, 1–2 min si hay que reconstruir. | `deploy.sh` |
+| Tiempo para volver a la versión anterior | Automático. Medido el 3 dic 2026: 28 s desde el inicio del despliegue fallido hasta la reversión completa, con unos 14 s sin servicio. Puede subir a 1–2 min si la versión anterior hay que recompilarla. | `deploy.sh` y prueba de reversión |
 | Tiempo para levantar todo en un servidor nuevo | Estimado: 30–45 min (crear el VPS, secciones 3 y 4 de DESPLIEGUE_VPS.md, cambio de DNS ≤ 10 min). Medido: compilar 74 s, certificados en segundos. | Estimación; no se ha simulado la pérdida del VPS. |
 
 ## Pasos generales
@@ -130,6 +130,7 @@ git log -1 --oneline                         # versión que está en producción
 | Fecha | Prueba | Resultado |
 |---|---|---|
 | 2026-12-03 | `simulacro.sh`: respaldo de producción y restauración en una base aparte | Correcto. 23 tablas idénticas a producción en filas y en suma de verificación del contenido; 35 claves foráneas y 49 restricciones CHECK conservadas. Base de 1 MB, respaldo de 7 KB; 1 s en total. Hay que repetirlo con datos reales antes de la sustentación. |
+| 2026-12-03 | Prueba de reversión: se desplegó a mano (`DEPLOY_WAIT_TIMEOUT=90 deploy.sh <commit>`) una versión rota a propósito, con un backend que no arranca en producción, desde una rama temporal ya borrada. Un monitor consultó `/api/health` cada 2 s desde fuera. | Correcto. 14:08:32 inicio y respaldo previo; 14:08:51 `deploy.sh` detecta el backend no sano (19 s); 14:09:00 reversión completa al commit `a8d9419` (28 s en total) y `deploy.sh` termina con error 1. **La API estuvo sin servicio unos 14 s** (14:08:45–14:08:59: respuestas 502 y una sin respuesta); antes y después, 200. Sin intervención manual. |
 
 ## Registro de incidentes
 
