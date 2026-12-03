@@ -1,0 +1,20 @@
+# Backend de AI Studio para el VPS (ver Infrastructure/vps/README.md).
+FROM node:22-bookworm-slim
+
+# Prisma necesita OpenSSL para conectarse a MySQL.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+RUN npm ci
+COPY . .
+RUN npm run build
+
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+EXPOSE 3000
+USER node
+# Aplica las migraciones pendientes y arranca la API.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/main.js"]

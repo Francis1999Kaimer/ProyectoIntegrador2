@@ -1,0 +1,4 @@
+# Los scripts y la configuración del VPS se ejecutan en Linux: siempre con finales de línea LF.
+*.sh text eol=lf
+Infrastructure/vps/Caddyfile text eol=lf
+Infrastructure/vps/env.example text eol=lf
