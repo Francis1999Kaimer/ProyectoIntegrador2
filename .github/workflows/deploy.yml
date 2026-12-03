@@ -1,0 +1,62 @@
+name: Despliegue
+
+# Cada push a main que cambia la aplicación: pruebas del backend y del frontend y, si pasan,
+# despliegue en el VPS por SSH (ver Infrastructure/vps/README.md). También se puede lanzar a mano
+# desde la pestaña Actions («Run workflow»).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'QA/**'
+  workflow_dispatch:
+
+# Un despliegue a la vez; uno nuevo espera a que termine el anterior.
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    uses: ./.github/workflows/backend-hito3.yml
+
+  frontend:
+    uses: ./.github/workflows/frontend-hito7.yml
+
+  desplegar:
+    needs: [backend, frontend]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: produccion
+      url: https://aiblocks.online
+    steps:
+      - name: Preparar la llave SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/despliegue
+          chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # La llave solo puede ejecutar el despliegue (comando forzado en el VPS): recibe el commit
+      # exacto que pasó las pruebas. deploy.sh vuelve solo a la versión anterior si algo falla.
+      - name: Desplegar en el VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "$VPS_USER@$VPS_HOST" "$GITHUB_SHA"
+
+      - name: Comprobar el sitio público
+        run: |
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors https://aiblocks.online/api/health
+          curl -fsS -o /dev/null https://aiblocks.online/

@@ -16,7 +16,9 @@ backend quedan en la red interna de Docker. Los datos viven en el volumen `aistu
 | `docker-compose.prod.yml` | Servicios `mysql`, `backend` y `web` (Caddy con el frontend). |
 | `Infrastructure/vps/Caddyfile` | HTTPS, `/api` hacia el backend, rutas de la app y cabeceras de seguridad. |
 | `Infrastructure/vps/env.example` | Plantilla de `/opt/aistudio/.env` (secretos; nunca en Git). |
+| `.github/workflows/deploy.yml` | Pruebas y despliegue automático en cada push a `main`. |
 | `Infrastructure/vps/deploy.sh` | Despliegue con respaldo previo y vuelta automática al commit anterior si falla. |
+| `Infrastructure/vps/deploy-ci.sh` | Comando forzado de la llave de GitHub Actions: solo puede desplegar. |
 | `Infrastructure/vps/backup.sh` | Respaldo comprimido de MySQL en `/var/backups/aistudio`. |
 | `Infrastructure/vps/restore.sh` | Restauración en una base aparte (simulacro) o en producción. |
 | `Backend/scripts/create-admin.cjs` | Crea un administrador con contraseña temporal. |
@@ -28,7 +30,27 @@ backend quedan en la red interna de Docker. Los datos viven en el volumen `aistu
 - Firewall `ufw`: solo 22, 80 y 443 abiertos.
 - Actualizaciones de seguridad automáticas (`unattended-upgrades`).
 
-## Desplegar
+## Despliegue automático (GitHub Actions)
+
+```
+push a main ──► pruebas del backend y del frontend ──► SSH al VPS ──► deploy.sh <commit>
+                                                                      ├─ respaldo "predeploy"
+                                                                      ├─ git checkout + docker compose up --build
+                                                                      ├─ espera a que todo esté sano
+                                                                      └─ si falla: vuelve al commit anterior
+```
+
+- Se omite si el push solo cambia documentación (`docs/`, `*.md`) o `QA/`. Se puede lanzar a mano
+  desde la pestaña **Actions → Despliegue → Run workflow**.
+- Secretos del repositorio: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (llave propia de GitHub Actions) y
+  `VPS_KNOWN_HOSTS` (huella del servidor, para no conectarse a uno falso).
+- La llave de GitHub Actions está registrada con `restrict,command="/usr/local/bin/aistudio-deploy-ci"`:
+  no abre una terminal ni ejecuta otra cosa; solo despliega el commit que recibe. Si se filtrara, lo
+  único que permitiría es desplegar código que ya está en GitHub.
+- Si cambia `deploy-ci.sh`, hay que reinstalarlo:
+  `sudo install -m 755 Infrastructure/vps/deploy-ci.sh /usr/local/bin/aistudio-deploy-ci`.
+
+## Desplegar a mano
 
 ```bash
 cd /opt/aistudio

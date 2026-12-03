@@ -4,6 +4,8 @@ on:
     paths: ['Backend/**', 'database/schema.sql', '.github/workflows/backend-hito3.yml']
   pull_request:
     paths: ['Backend/**', 'database/schema.sql', '.github/workflows/backend-hito3.yml']
+  # El workflow de despliegue (deploy.yml) corre estas pruebas antes de desplegar.
+  workflow_call:
 permissions:
   contents: read
 jobs:
