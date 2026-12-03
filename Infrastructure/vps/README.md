@@ -49,6 +49,10 @@ push a main ──► pruebas del backend y del frontend ──► SSH al VPS �
   único que permitiría es desplegar código que ya está en GitHub.
 - Si cambia `deploy-ci.sh`, hay que reinstalarlo:
   `sudo install -m 755 Infrastructure/vps/deploy-ci.sh /usr/local/bin/aistudio-deploy-ci`.
+- `deploy.sh` ejecuta el respaldo con la versión que ya está en el servidor, antes de descargar la
+  nueva. Un cambio en `backup.sh` rige desde el despliegue siguiente; si el cambio corrige un error
+  que impide desplegar, se actualiza el servidor una vez a mano
+  (`git fetch && git checkout --detach origin/main`) y se reintenta el workflow.
 
 ## Desplegar a mano
 
