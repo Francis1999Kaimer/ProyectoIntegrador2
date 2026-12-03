@@ -42,8 +42,8 @@ push a main ──► pruebas del backend y del frontend ──► SSH al VPS �
 
 - Se omite si el push solo cambia documentación (`docs/`, `*.md`) o `QA/`. Se puede lanzar a mano
   desde la pestaña **Actions → Despliegue → Run workflow**.
-- Secretos del repositorio: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (llave propia de GitHub Actions) y
-  `VPS_KNOWN_HOSTS` (huella del servidor, para no conectarse a uno falso).
+- Variables del repositorio: `VPS_HOST` y `VPS_USER`. Secretos: `VPS_SSH_KEY` (llave propia de
+  GitHub Actions) y `VPS_KNOWN_HOSTS` (huella del servidor, para no conectarse a uno falso).
 - La llave de GitHub Actions está registrada con `restrict,command="/usr/local/bin/aistudio-deploy-ci"`:
   no abre una terminal ni ejecuta otra cosa; solo despliega el commit que recibe. Si se filtrara, lo
   único que permitiría es desplegar código que ya está en GitHub.

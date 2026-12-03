@@ -25,5 +25,6 @@ mv "$ARCHIVO.tmp" "$ARCHIVO"
 chmod 600 "$ARCHIVO"
 echo "Respaldo creado: $ARCHIVO ($(du -h "$ARCHIVO" | cut -f1))"
 
-ls -1t "$DESTINO"/aistudio-*-diario.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
-ls -1t "$DESTINO"/aistudio-*-predeploy.sql.gz 2>/dev/null | tail -n +6 | xargs -r rm -f
+# Retención. "|| true": si aún no hay respaldos de un tipo, ls no encuentra nada y no es un error.
+(ls -1t "$DESTINO"/aistudio-*-diario.sql.gz 2>/dev/null || true) | tail -n +8 | xargs -r rm -f
+(ls -1t "$DESTINO"/aistudio-*-predeploy.sql.gz 2>/dev/null || true) | tail -n +6 | xargs -r rm -f
