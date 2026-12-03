@@ -47,7 +47,8 @@ main() {
 }
 
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
-levantar() { docker compose -f docker-compose.prod.yml up -d --build --remove-orphans --wait --wait-timeout 300; }
+# DEPLOY_WAIT_TIMEOUT: segundos que se espera a que todo quede sano (300 por defecto).
+levantar() { docker compose -f docker-compose.prod.yml up -d --build --remove-orphans --wait --wait-timeout "${DEPLOY_WAIT_TIMEOUT:-300}"; }
 
 main "$@"
 exit
