@@ -61,7 +61,8 @@ test.describe('Salones y tareas', () => {
     await page.waitForURL(/\/crear\/evaluar/)
     await page.getByRole('link', { name: 'Volver a la tarea' }).click()
     await page.waitForURL('**' + tarea)
-    await page.getByLabel(/^Nota \(0 a 20\)/).fill('18')
+    // El campo se anuncia por el alumno ("Nota de Alumno QA"); la etiqueta visible muestra el rango.
+    await page.getByRole('spinbutton', { name: /^Nota de / }).fill('18')
     await boton(page, 'Guardar nota').click()
     await expect(page.getByText('Nota: 18')).toBeVisible()
     await captura(page, info, 'tarea-calificada')

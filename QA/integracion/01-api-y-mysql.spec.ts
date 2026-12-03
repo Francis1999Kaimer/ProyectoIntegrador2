@@ -40,7 +40,8 @@ test.describe('Integración con servicios externos', () => {
 
   test('IT02 el ZIP del dataset se guarda y se descarga sin cambios; un ZIP dañado se rechaza', async () => {
     const { cuentas, run } = estado()
-    const proyecto = await api(cuentas.alumno2, 'POST', '/projects/draft', { title: `QA ZIP ${run}`, project_type: 'image_classification' })
+    // La API exige un request_id para que un reintento no cree el proyecto dos veces.
+    const proyecto = await api(cuentas.alumno2, 'POST', '/projects/draft', { request_id: crypto.randomUUID(), title: `QA ZIP ${run}`, project_type: 'image_classification' })
     expect(proyecto.status).toBe(201)
     const zip = await datasetZip('images', 12)
     const subida = await api(cuentas.alumno2, 'POST', `/projects/${proyecto.body.id}/dataset`, { file_name: 'figuras.zip', content_type: 'application/zip', archive_base64: zip.toString('base64'), labels: ['circulo', 'cuadrado'], samples: 24 })

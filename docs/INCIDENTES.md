@@ -130,6 +130,7 @@ git log -1 --oneline                         # versión que está en producción
 | Fecha | Prueba | Resultado |
 |---|---|---|
 | 2026-12-03 | `simulacro.sh`: respaldo de producción y restauración en una base aparte | Correcto. 23 tablas idénticas a producción en filas y en suma de verificación del contenido; 35 claves foráneas y 49 restricciones CHECK conservadas. Base de 1 MB, respaldo de 7 KB; 1 s en total. Hay que repetirlo con datos reales antes de la sustentación. |
+| 2026-12-03 | `simulacro.sh` repetido con los datos de la suite de QA, que acababa de correr contra producción: 7 cuentas, 3 salones, 1 tarea entregada, 9 proyectos, 5 datasets ZIP y 4 entrenamientos | Correcto. 23 tablas idénticas en filas y contenido, 35 claves foráneas y 49 CHECK. Respaldo de 1,5 MB; restauración en 1 s. Luego la QA borró sus datos. |
 | 2026-12-03 | Prueba de reversión: se desplegó a mano (`DEPLOY_WAIT_TIMEOUT=90 deploy.sh <commit>`) una versión rota a propósito, con un backend que no arranca en producción, desde una rama temporal ya borrada. Un monitor consultó `/api/health` cada 2 s desde fuera. | Correcto. 14:08:32 inicio y respaldo previo; 14:08:51 `deploy.sh` detecta el backend no sano (19 s); 14:09:00 reversión completa al commit `a8d9419` (28 s en total) y `deploy.sh` termina con error 1. **La API estuvo sin servicio unos 14 s** (14:08:45–14:08:59: respuestas 502 y una sin respuesta); antes y después, 200. Sin intervención manual. |
 
 ## Registro de incidentes
