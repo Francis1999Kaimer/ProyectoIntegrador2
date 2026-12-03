@@ -14,11 +14,11 @@
 
 No es necesario arrancar Docker para el frontend mock actual.
 
-## Producción en Plesk (pendiente hito 12)
+## Producción
 
-- Frontend Vite compilado a archivos estáticos.
-- Backend NestJS ejecutado como aplicación Node.js, condicionado a que el hosting habilite Node.js y su versión requerida.
-- BD MariaDB en Plesk.
-- Configuración de HTTPS, secretos del servidor, respaldos, acceso mínimo y monitoreo.
+La producción corre en un VPS Linux con Docker Compose: **https://aiblocks.online**. El plan anterior
+de usar Plesk se reemplazó por este VPS.
 
-El informe de replicación será una propuesta técnica basada en capacidades comprobadas del hosting; no declarar una réplica activa ni backups verificados sin evidencia.
+- Operación diaria: [vps/README.md](vps/README.md).
+- Instalación, seguridad y respaldos: [docs/DESPLIEGUE_VPS.md](../docs/DESPLIEGUE_VPS.md).
+- Incidentes, recuperación y simulacros: [docs/INCIDENTES.md](../docs/INCIDENTES.md).

@@ -16,6 +16,7 @@ Registro de las decisiones aprobadas para la segunda entrega. Las decisiones se 
 | ADR-010 | Docker Compose opcional; MySQL instalado en Windows es la BD local predeterminada | Evitar colisión con el servicio local de puerto 3306; MariaDB Docker usa 3307. |
 | ADR-011 | Secretos nunca se incorporan al repo | `.env.example` solo contiene marcadores de reemplazo; `.env` real está ignorado por Git. |
 | ADR-012 | No afirmar replicación, alta disponibilidad, backups ni despliegue sin evidencias | El informe debe separar una **estrategia propuesta** de una **configuración efectivamente verificada**. |
+| ADR-013 | Producción en un VPS propio con Docker Compose y Caddy, desplegado por GitHub Actions (dic. 2026) | Vercel y Railway quedaron fuera de servicio, y ngrok dependía de una PC encendida. El VPS en Lima da baja latencia, HTTPS propio y control de seguridad, respaldos y recuperación; todo está verificado en [DESPLIEGUE_VPS.md](DESPLIEGUE_VPS.md) e [INCIDENTES.md](INCIDENTES.md). Reemplaza el plan con Plesk. |
 
 ## Pendientes explícitos
 

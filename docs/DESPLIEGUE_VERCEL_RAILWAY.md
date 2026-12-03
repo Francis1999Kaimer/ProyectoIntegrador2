@@ -1,5 +1,8 @@
 # Despliegue: Vercel + Railway
 
+> **Histórico.** Esta configuración ya no se usa: desde el 3 de diciembre de 2026 la producción
+> corre en un VPS propio (https://aiblocks.online). Ver [DESPLIEGUE_VPS.md](DESPLIEGUE_VPS.md).
+
 El frontend detecta el entorno automáticamente:
 
 - En `localhost` o `127.0.0.1` usa `http://127.0.0.1:3000`.

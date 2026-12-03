@@ -21,6 +21,8 @@ backend quedan en la red interna de Docker. Los datos viven en el volumen `aistu
 | `Infrastructure/vps/deploy-ci.sh` | Comando forzado de la llave de GitHub Actions: solo puede desplegar. |
 | `Infrastructure/vps/backup.sh` | Respaldo comprimido de MySQL en `/var/backups/aistudio`. |
 | `Infrastructure/vps/restore.sh` | Restauración en una base aparte (simulacro) o en producción. |
+| `Infrastructure/vps/simulacro.sh` | Simulacro de recuperación: restaura en una base aparte y compara con producción. |
+| `Infrastructure/vps/descargar-respaldos.ps1` | Copia los respaldos a la PC (Windows) y los verifica con SHA-256. |
 | `Backend/scripts/create-admin.cjs` | Crea un administrador con contraseña temporal. |
 
 ## Servidor
@@ -72,7 +74,23 @@ bash Infrastructure/vps/backup.sh                          # respaldo manual
 docker compose -f docker-compose.prod.yml exec backend node scripts/create-admin.cjs <usuario> "<Nombre>"
 ```
 
+## Copia de los respaldos en la PC
+
+Desde la carpeta del repositorio, en PowerShell. Descarga lo que falte a `%USERPROFILE%\AIStudio-respaldos`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Infrastructure\vps\descargar-respaldos.ps1
+```
+
+## Simulacro de recuperación
+
+```bash
+bash Infrastructure/vps/simulacro.sh   # no toca producción; anotar el resultado en docs/INCIDENTES.md
+```
+
 ## Restaurar un respaldo
+
+Procedimiento completo y escenarios en [docs/INCIDENTES.md](../../docs/INCIDENTES.md).
 
 ```bash
 # Simulacro: restaura en una base aparte; producción no se toca.

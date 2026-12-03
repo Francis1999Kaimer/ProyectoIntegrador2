@@ -30,6 +30,10 @@ flowchart TB
 
 ### Despliegue objetivo
 
+> **Actualización (dic. 2026):** el despliegue final no usa Plesk. Corre en un VPS Linux con
+> Docker Compose (Caddy, NestJS y MySQL 8.4): ver [DESPLIEGUE_VPS.md](DESPLIEGUE_VPS.md). Lo que
+> sigue es el plan original de APF2.
+
 - **Frontend**: archivos estáticos compilados por Vite publicados en Plesk.
 - **Backend**: proceso Node.js de NestJS bajo Plesk, si el proveedor habilita la extensión Node.js y soporta la versión requerida.
 - **BD**: MariaDB en Plesk, accesible únicamente por el backend.

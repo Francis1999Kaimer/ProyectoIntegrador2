@@ -6,8 +6,8 @@ Plataforma web educativa para aprender inteligencia artificial mediante proyecto
 
 - **Frontend:** React, TypeScript, Vite y React Flow. Login, roles, proyectos, salones, alumnos, lecciones y progreso consumen la API NestJS.
 - **Backend:** NestJS + Prisma, con health check y APIs protegidas validadas en MySQL local.
-- **Base de datos:** MySQL local `aiblockstudio` validado para los hitos 2 a 6; MariaDB/Plesk continúa pendiente.
-- **Despliegue:** previsto en Plesk; todavía no desplegado.
+- **Base de datos:** MySQL local `aiblockstudio` en desarrollo; MySQL 8.4 en producción.
+- **Despliegue:** en producción en **https://aiblocks.online** (VPS Linux con Docker Compose y Caddy, despliegue automático con GitHub Actions). Ver [docs/DESPLIEGUE_VPS.md](docs/DESPLIEGUE_VPS.md) y [docs/INCIDENTES.md](docs/INCIDENTES.md).
 - **Hitos 1 a 6:** validados localmente. **Hito 7:** integración frontend implementada; queda la demostración visual local con la API.
 
 
@@ -57,9 +57,9 @@ ProyectoIntegrador2/
 - Backend: NestJS + TypeScript.
 - Persistencia: Prisma ORM con conector `mysql`; Repository Pattern.
 - Desarrollo: MySQL instalado localmente (puerto 3306, BD `aiblockstudio`).
-- Producción: MariaDB administrada por Plesk.
+- Producción: MySQL 8.4 en Docker, en un VPS Ubuntu 24.04 (ver [docs/DESPLIEGUE_VPS.md](docs/DESPLIEGUE_VPS.md)).
 - Seguridad: login, roles `student` / `teacher` / `admin`, JWT, hash de contraseñas, validaciones, controles HTTP y auditoría.
-- Hosting objetivo: Plesk para frontend compilado y backend Node.js (sujeto a soporte Node.js del hosting).
+- Hosting: VPS propio; Caddy sirve el frontend compilado y reenvía `/api` al backend Node.js.
 - Redis/MinIO: opcionales y diferidos; **no son necesarios para levantar el frontend actual**.
 
 ## Ejecutar el frontend que ya existe
